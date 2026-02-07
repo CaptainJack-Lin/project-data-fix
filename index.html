@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #ff6b35 0%, #ffd60a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: rgba(255, 107, 53, 0.2);
+            border: 2px solid #ff6b35;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #ff6b35;
+            border-color: #ff6b35;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #1a1f3a 0%, #16213e 100%);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .game-card:hover::before {
+            left: 100%;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: #ff6b35;
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.2);
+        }
+
+        .game-status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #ff6b35;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .game-status.scheduled {
+            background: #4a5568;
+        }
+
+        .game-status.live {
+            background: #e53e3e;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .game-date {
+            color: #aaa;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+        }
+
+        .match-up {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .team {
+            flex: 1;
+            text-align: center;
+        }
+
+        .team-logo {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .team-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .team-score {
+            font-size: 2.5em;
+            font-weight: 900;
+            color: #ffd60a;
+        }
+
+        .vs {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            padding: 0 15px;
+        }
+
+        .game-stats {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #bbb;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #999;
+        }
+
+        .stat-value {
+            color: #ffd60a;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏀 NBA GAMES</h1>
+        <p>Live Scores & Game Information</p>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterGames('all')">All Games</button>
+            <button class="filter-btn" onclick="filterGames('live')">Live</button>
+            <button class="filter-btn" onclick="filterGames('scheduled')">Scheduled</button>
+            <button class="filter-btn" onclick="filterGames('finished')">Finished</button>
+        </div>
+
+        <div id="gamesContainer" class="games-grid"></div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">🏀</div>
+            <p>No games found for this filter</p>
+        </div>
+    </div>
+
+    <script>
+        const games = [
+            {
+                id: 1,
+                date: 'Feb 7, 2026 - 7:30 PM',
+                status: 'live',
+                homeTeam: 'Lakers',
+                homeTeamLogo: '🟣',
+                homeScore: 98,
+                awayTeam: 'Celtics',
+                awayTeamLogo: '🟢',
+                awayScore: 105,
+                stats: {
+                    period: 'Q4 - 3:45',
+                    attendance: '19,156',
+                    venue: 'Crypto.com Arena'
+                }
+            },
+            {
+                id: 2,
+                date: 'Feb 7, 2026 - 8:00 PM',
+                status: 'live',
+                homeTeam: 'Warriors',
+                homeTeamLogo: '🟡',
+                homeScore: 112,
+                awayTeam: 'Suns',
+                awayTeamLogo: '🟠',
+                awayScore: 108,
+                stats: {
+                    period: 'Q3 - 6:20',
+                    attendance: '18,064',
+                    venue: 'Chase Center'
+                }
+            },
+            {
+                id: 3,
+                date: 'Feb 7, 2026 - 10:30 PM',
+                status: 'scheduled',
+                homeTeam: 'Mavericks',
+                homeTeamLogo: '🔵',
+                homeScore: '-',
+                awayTeam: 'Nuggets',
+                awayTeamLogo: '🟠',
+                awayScore: '-',
+                stats: {
+                    period: 'Not Started',
+                    attendance: '-',
+                    venue: 'American Airlines Center'
+                }
+            },
+            {
+                id: 4,
+                date: 'Feb 6, 2026 - 7:00 PM',
+                status: 'finished',
+                homeTeam: 'Heat',
+                homeTeamLogo: '❤️',
+                homeScore: 110,
+                awayTeam: '76ers',
+                awayTeamLogo: '🔴',
+                awayScore: 104,
+                stats: {
+                    period: 'Final',
+                    attendance: '19,600',
+                    venue: 'FTX Arena'
+                }
+            },
+            {
+                id: 5,
+                date: 'Feb 6, 2026 - 8:00 PM',
+                status: 'finished',
+                homeTeam: 'Bucks',
+                homeTeamLogo: '🟢',
+                homeScore: 118,
+                awayTeam: 'Nets',
+                awayTeamLogo: '⚫',
+                awayScore: 112,
+                stats: {
+                    period: 'Final',
+                    attendance: '17,341',
+                    venue: 'Fiserv Forum'
+                }
+            },
+            {
+                id: 6,
+                date: 'Feb 8, 2026 - 7:00 PM',
+                status: 'scheduled',
+                homeTeam: 'Knicks',
+                homeTeamLogo: '🔵',
+                homeScore: '-',
+                awayTeam: 'Grizzlies',
+                awayTeamLogo: '🔵',
+                awayScore: '-',
+                stats: {
+                    period: 'Not Started',
+                    attendance: '-',
+                    venue: 'Madison Square Garden'
+                }
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function getStatusClass(status) {
+            return status === 'scheduled' ? 'scheduled' : status === 'live' ? 'live' : '';
+        }
+
+        function renderGames() {
+            const container = document.getElementById('gamesContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            const filteredGames = currentFilter === 'all'
+                ? games
+                : games.filter(game => game.status === currentFilter);
+
+            if (filteredGames.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            container.innerHTML = filteredGames.map(game => `
+                <div class="game-card">
+                    <div class="game-status ${getStatusClass(game.status)}">
+                        ${game.status === 'live' ? '🔴 LIVE' : game.status === 'scheduled' ? '📅 SCHEDULED' : '✓ FINAL'}
+                    </div>
+                    <div class="game-date">${game.date}</div>
+
+                    <div class="match-up">
+                        <div class="team">
+                            <div class="team-logo">${game.awayTeamLogo}</div>
+                            <div class="team-name">${game.awayTeam}</div>
+                            <div class="team-score">${game.awayScore}</div>
+                        </div>
+                        <div class="vs">VS</div>
+                        <div class="team">
+                            <div class="team-logo">${game.homeTeamLogo}</div>
+                            <div class="team-name">${game.homeTeam}</div>
+                            <div class="team-score">${game.homeScore}</div>
+                        </div>
+                    </div>
+
+                    <div class="game-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Time:</span>
+                            <span class="stat-value">${game.stats.period}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Venue:</span>
+                            <span class="stat-value">${game.stats.venue}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Attendance:</span>
+                            <span class="stat-value">${game.stats.attendance}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGames(filterType) {
+            currentFilter = filterType;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            renderGames();
+        }
+
+        renderGames();
+    </script>
+</body>
+</html>
